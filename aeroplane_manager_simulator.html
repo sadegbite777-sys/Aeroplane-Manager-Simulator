@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyFleet Airlines — Manager Simulator</title>
+<style>
+:root{--navy:#092747;--panel:#10395f;--panel2:#164a76;--blue:#1685ed;--cyan:#25c3d8;--green:#26c96b;--gold:#ffcb45;--red:#ff6262;--text:#f5f9ff;--muted:#b9cce0}
+*{box-sizing:border-box}body{margin:0;background:#071c32;color:var(--text);font:15px system-ui,Arial,sans-serif}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;color:white;background:var(--blue)}button:hover{filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;background:#061a30;border-bottom:1px solid #2b5579;position:sticky;top:0;z-index:4}
+.brand{display:flex;align-items:center;gap:10px;min-width:210px;flex:1}.logo{font-size:30px;background:#147bd0;border-radius:13px;padding:8px}.brand h1{font-size:21px;margin:0}.brand small{color:var(--muted)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#0d3154;border:1px solid #25557b;border-radius:10px;padding:8px 12px;min-width:120px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:17px}
+.layout{display:grid;grid-template-columns:190px 1fr;min-height:calc(100vh - 82px)}nav{background:#08213b;padding:14px 10px;border-right:1px solid #244a6a}nav button{display:block;width:100%;text-align:left;background:transparent;color:#dcecff;margin:3px 0;padding:12px;border-radius:9px}nav button.active,nav button:hover{background:#1377c8;color:white}
+main{padding:18px;min-width:0}.hero{min-height:220px;border-radius:16px;padding:24px;display:flex;align-items:end;justify-content:space-between;gap:15px;background:linear-gradient(100deg,rgba(5,29,53,.95),rgba(5,29,53,.2)),linear-gradient(135deg,#1682bd,#64d6ee 55%,#9de7ef);position:relative;overflow:hidden}.hero:after{content:"✈";position:absolute;font-size:180px;right:6%;top:-5px;opacity:.23;transform:rotate(-9deg)}.hero>*{position:relative;z-index:1}.hero h2{font-size:clamp(25px,4vw,38px);margin:0 0 7px}.hero p{max-width:540px;color:#e5f6ff;margin:0 0 15px}.pill{display:inline-block;background:#165b88;border-radius:30px;padding:5px 10px;font-size:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px}.card{grid-column:span 4;background:var(--panel);border:1px solid #25547a;border-radius:14px;padding:15px;min-width:0}.card.wide{grid-column:span 8}.card.full{grid-column:1/-1}.card h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}.muted{color:var(--muted)}.big{font-size:25px;font-weight:800}.good{color:var(--green)}.bad{color:var(--red)}.gold{color:var(--gold)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #2b5273}.row:last-child{border-bottom:0}.row small{display:block;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.secondary{background:#205779}.green{background:#159b55}.goldbtn{background:#c9870c}.redbtn{background:#b83b49}.purple{background:#7446d5}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #2b5273;white-space:nowrap}th{color:var(--muted);font-weight:600}.tag{font-size:11px;border-radius:20px;padding:4px 7px;background:#126e45}.tag.warn{background:#7b5714}.bar{height:8px;background:#092747;border-radius:20px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#21c96a,#36d5dd);border-radius:20px}.notice{background:#0a2d4e;border-left:4px solid var(--gold);padding:12px;border-radius:8px;margin-top:12px;color:#e8f4ff}.page-title{margin:0 0 4px;font-size:27px}.page-desc{margin:0 0 16px;color:var(--muted)}.hidden{display:none}.route-form{display:flex;gap:8px;flex-wrap:wrap}.route-form select,.route-form input{min-width:120px;flex:1;background:#082747;color:white;border:1px solid #376486;border-radius:8px;padding:10px}.footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #244a6a;padding:7px}nav button{width:auto;min-width:max-content;margin:0 3px}.card{grid-column:span 6}.card.wide{grid-column:span 12}.hero:after{right:0;font-size:130px}}
+@media(max-width:580px){main{padding:10px}.card,.card.wide{grid-column:1/-1}.stat{min-width:calc(50% - 5px);flex:1}.hero{padding:18px;min-height:200px}.brand h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✈️</div><div><h1>SkyFleet Airlines</h1><small>Your airline. Your empire.</small></div></div>
+ <div class="stats">
+  <div class="stat"><small>AVAILABLE CASH</small><strong id="cash">$2,450,000</strong></div>
+  <div class="stat"><small>DAILY PROFIT</small><strong class="good" id="profit">$125,000</strong></div>
+  <div class="stat"><small>FLEET SIZE</small><strong id="fleetCount">5 aircraft</strong></div>
+  <div class="stat"><small>REPUTATION</small><strong id="reputation">⭐ 72/100</strong></div>
+  <div class="stat"><small>SIMULATION</small><strong id="day">Day 1</strong></div>
+ </div>
+</header>
+<div class="layout">
+<nav id="nav">
+ <button class="active" data-page="home">🏠 Home</button><button data-page="fleet">✈️ Fleet</button><button data-page="routes">📍 Routes</button><button data-page="staff">👥 Staff</button><button data-page="airport">🏢 Airport</button><button data-page="maintenance">🔧 Maintenance</button><button data-page="finance">💰 Finance</button><button data-page="reports">📊 Reports</button>
+</nav>
+<main>
+<section id="page-home">
+ <div class="hero"><div><span class="pill">AIRLINE COMMAND CENTER</span><h2>Good morning, Manager!</h2><p>Run safe flights, discover profitable routes, look after your crew, and build the airline everyone wants to fly with.</p><button onclick="advanceDay()">▶ Start Next Day</button> <button class="secondary" onclick="quickFlight()">🛫 Dispatch Flight</button></div></div>
+ <div class="grid">
+  <div class="card wide"><h3>🛫 Operations overview <span class="tag" id="flightStatus">Operations normal</span></h3>
+   <div class="row"><span>Flights scheduled today<small>Routes currently active</small></span><strong id="flightCount">4</strong></div>
+   <div class="row"><span>Passengers carried<small>Estimated daily customers</small></span><strong id="passengers">4,820</strong></div>
+   <div class="row"><span>Aircraft needing attention<small>Check maintenance before dispatch</small></span><strong id="maintenanceCount" class="gold">1</strong></div>
+   <div class="notice" id="advisor">💡 Manager tip: open a new route once your cash reserve is healthy. More routes can increase income and costs.</div>
+  </div>
+  <div class="card"><h3>🎯 Company goal</h3><div class="muted">Build a fleet of 10 aircraft</div><div class="big" id="goalProgress">5 / 10</div><div class="bar"><span id="goalBar" style="width:50%"></span></div><p class="muted">Buy aircraft to grow your airline.</p><button onclick="showPage('fleet')">Manage fleet →</button></div>
+  <div class="card"><h3>🗺️ Top routes</h3><div id="topRoutes"></div><div class="actions"><button onclick="showPage('routes')">Manage routes</button></div></div>
+  <div class="card"><h3>💸 Today's finances</h3><div class="row"><span>Income</span><strong class="good" id="income">$210,000</strong></div><div class="row"><span>Operating costs</span><strong class="bad" id="costs">$85,000</strong></div><div class="row"><span>Net profit</span><strong class="good" id="net">$125,000</strong></div><div class="actions"><button class="green" onclick="showPage('finance')">Financial report</button></div></div>
+  <div class="card"><h3>⚡ Quick actions</h3><div class="actions"><button onclick="buyAircraft()">Buy aircraft — $450k</button><button class="purple" onclick="showPage('routes')">Open a route</button><button class="goldbtn" onclick="hireStaff()">Hire staff — $12k</button><button class="secondary" onclick="upgradeAirport()">Upgrade airport — $200k</button><button class="redbtn" onclick="repairAircraft()">Schedule maintenance — $18k</button></div></div>
+ </div>
+</section>
+<section id="page-fleet" class="hidden"><h2 class="page-title">✈️ Fleet management</h2><p class="page-desc">Buy aircraft, monitor their condition, and keep your fleet ready for service.</p><div class="grid"><div class="card full"><h3>Your aircraft <button onclick="buyAircraft()">＋ Buy aircraft ($450,000)</button></h3><div class="tablewrap"><table><thead><tr><th>Aircraft</th><th>Type</th><th>Condition</th><th>Status</th><th>Action</th></tr></thead><tbody id="fleetTable"></tbody></table></div></div><div class="card"><h3>Fleet capacity</h3><div class="big" id="fleetCapacity">750 seats</div><p class="muted">Estimated total passenger seats across your aircraft.</p></div><div class="card"><h3>Fleet tip</h3><p class="muted">Aircraft in poor condition may delay flights. Schedule maintenance regularly.</p><button class="redbtn" onclick="repairAircraft()">Repair aircraft ($18,000)</button></div></div></section>
+<section id="page-routes" class="hidden"><h2 class="page-title">📍 Routes & destinations</h2><p class="page-desc">Connect cities to earn revenue. New routes cost $75,000 to launch.</p><div class="grid"><div class="card full"><h3>Active routes <button onclick="addRoute()">＋ Open new route ($75,000)</button></h3><div class="tablewrap"><table><thead><tr><th>Route</th><th>Demand</th><th>Daily revenue</th><th>Operating cost</th><th>Action</th></tr></thead><tbody id="routeTable"></tbody></table></div><div class="route-form"><select id="origin"><option>Lagos</option><option>Abuja</option><option>Accra</option><option>Nairobi</option><option>Dubai</option><option>London</option><option>New York</option><option>Johannesburg</option></select><span style="align-self:center">→</span><select id="destination"><option>London</option><option>Dubai</option><option>Accra</option><option>New York</option><option>Nairobi</option><option>Johannesburg</option><option>Lagos</option><option>Abuja</option></select><button onclick="addRoute()">Launch selected route ($75k)</button></div></div></div></section>
+<section id="page-staff" class="hidden"><h2 class="page-title">👥 Staff management</h2><p class="page-desc">Build a capable team to keep flights safe and passengers happy.</p><div class="grid"><div class="card"><h3>🧑‍✈️ Pilots</h3><div class="big" id="pilots">12</div><p class="muted">Qualified flight crew.</p><button onclick="hireStaff('pilot')">Hire pilot ($12,000)</button></div><div class="card"><h3>🧳 Cabin crew</h3><div class="big" id="cabin">28</div><p class="muted">Passenger service team.</p><button onclick="hireStaff('cabin')">Hire cabin crew ($8,000)</button></div><div class="card"><h3>🔧 Mechanics</h3><div class="big" id="mechanics">8</div><p class="muted">Aircraft service and safety team.</p><button onclick="hireStaff('mechanic')">Hire mechanic ($10,000)</button></div><div class="card full"><h3>Staff morale</h3><div class="big" id="morale">82%</div><div class="bar"><span id="moraleBar" style="width:82%"></span></div><p class="muted">Hiring and daily operations affect your team's workload.</p></div></div></section>
+<section id="page-airport" class="hidden"><h2 class="page-title">🏢 Airport management</h2><p class="page-desc">Improve your home base to support more passengers and flights.</p><div class="grid"><div class="card"><h3>Terminal level</h3><div class="big" id="terminalLevel">Level 1</div><p class="muted">Current passenger handling capacity.</p><button onclick="upgradeAirport()">Upgrade terminal ($200,000)</button></div><div class="card"><h3>Passenger capacity</h3><div class="big" id="airportCapacity">5,000/day</div><p class="muted">Upgrade to serve more passengers.</p></div><div class="card"><h3>Airport rating</h3><div class="big gold" id="airportRating">⭐ 3.8 / 5</div><p class="muted">Better facilities can improve your reputation.</p></div></div></section>
+<section id="page-maintenance" class="hidden"><h2 class="page-title">🔧 Maintenance hangar</h2><p class="page-desc">Aircraft condition decreases over time. Repair planes to help prevent delays.</p><div class="grid"><div class="card full"><h3>Maintenance checklist</h3><div id="maintenanceList"></div><div class="actions"><button class="redbtn" onclick="repairAircraft()">Repair lowest-condition aircraft ($18,000)</button><button class="secondary" onclick="repairAll()">Repair all aircraft ($18,000 each)</button></div></div></div></section>
+<section id="page-finance" class="hidden"><h2 class="page-title">💰 Finance & accounts</h2><p class="page-desc">Track revenue, costs, and your airline's financial health.</p><div class="grid"><div class="card"><h3>Available cash</h3><div class="big" id="financeCash">$2,450,000</div></div><div class="card"><h3>Total earned</h3><div class="big good" id="totalEarned">$0</div></div><div class="card"><h3>Total expenses</h3><div class="big bad" id="totalSpent">$0</div></div><div class="card full"><h3>Recent transactions</h3><div id="transactions"></div></div></div></section>
+<section id="page-reports" class="hidden"><h2 class="page-title">📊 Performance reports</h2><p class="page-desc">Review how your airline is performing over time.</p><div class="grid"><div class="card"><h3>Reputation</h3><div class="big" id="reportRep">72 / 100</div><div class="bar"><span id="repBar" style="width:72%"></span></div></div><div class="card"><h3>Passengers today</h3><div class="big" id="reportPassengers">4,820</div></div><div class="card"><h3>Days operated</h3><div class="big" id="reportDays">1</div></div><div class="card full"><h3>Daily profit history</h3><div id="profitHistory" class="row"></div><p class="muted">Advance the simulation to add another day's results.</p></div></div></section>
+<div class="footer">SkyFleet Airlines Manager Simulator · Demo game · Progress is kept for this browser session.</div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+let state={
+ cash:2450000, day:1, profit:125000, reputation:72, passengers:4820, income:210000,costs:85000,
+ totalEarned:0,totalSpent:0,pilots:12,cabin:28,mechanics:8,morale:82,terminal:1,airportRating:3.8,
+ fleet:[
+ {name:'Swift One',type:'Boeing 737-800',condition:94,status:'In service',seats:150},
+ {name:'Swift Two',type:'Boeing 737-800',condition:82,status:'In service',seats:150},
+ {name:'Coastal Star',type:'Airbus A320',condition:68,status:'In service',seats:150},
+ {name:'Blue Horizon',type:'Airbus A320',condition:91,status:'In service',seats:150},
+ {name:'Sky Pioneer',type:'Boeing 787-9',condition:57,status:'Needs inspection',seats:300}
+ ],
+ routes:[
+ {from:'Lagos',to:'London',demand:92,revenue:42000,cost:18000},
+ {from:'Abuja',to:'Dubai',demand:87,revenue:36500,cost:16000},
+ {from:'Lagos',to:'New York',demand:78,revenue:31200,cost:17000},
+ {from:'Accra',to:'London',demand:69,revenue:24800,cost:12000}
+ ],
+ transactions:[], history:[125000]
+};
+const pageNames={home:'Home',fleet:'Fleet',routes:'Routes',staff:'Staff',airport:'Airport',maintenance:'Maintenance',finance:'Finance',reports:'Reports'};
+function showPage(name){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ $('page-'+name).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ render();
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function transaction(label,amount,type='expense'){
+ state.transactions.unshift({label,amount,type,day:state.day});
+ if(state.transactions.length>12)state.transactions.pop();
+ if(type==='income')state.totalEarned+=amount;else state.totalSpent+=amount;
+}
+function spend(amount,label){
+ if(state.cash<amount){alert('Not enough cash for this action. Try advancing a day to earn more income.');return false;}
+ state.cash-=amount;transaction(label,amount,'expense');return true;
+}
+function buyAircraft(){
+ if(state.fleet.length>=15){alert('Your demo airline has reached the fleet limit of 15 aircraft.');return;}
+ if(!spend(450000,'Purchased new aircraft'))return;
+ state.fleet.push({name:'Swift '+['Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen'][state.fleet.length-5]||('No. '+(state.fleet.length+1)),type:state.fleet.length%3===0?'Airbus A320':'Boeing 737-800',condition:100,status:'In service',seats:150});
+ state.reputation=Math.min(100,state.reputation+1);render();
+}
+function addRoute(){
+ const from=$('origin').value,to=$('destination').value;
+ if(from===to){alert('Choose two different cities for a route.');return;}
+ if(state.routes.some(r=>r.from===from&&r.to===to)){alert('That route is already active.');return;}
+ if(state.routes.length>=12){alert('You have reached the 12-route demo limit.');return;}
+ if(!spend(75000,'Opened route '+from+' → '+to))return;
+ const demand=55+Math.floor(Math.random()*40);
+ state.routes.push({from,to,demand,revenue:Math.round(18000+demand*260),cost:Math.round(8000+demand*90)});
+ state.reputation=Math.min(100,state.reputation+1);render();
+}
+function hireStaff(role){
+ let cost=role==='pilot'?12000:role==='cabin'?8000:role==='mechanic'?10000:12000;
+ if(!spend(cost,'Hired '+(role||'staff')))return;
+ if(role==='pilot')state.pilots++;else if(role==='cabin')state.cabin++;else if(role==='mechanic')state.mechanics++;else state.cabin++;
+ state.morale=Math.min(100,state.morale+2);render();
+}
+function upgradeAirport(){
+ const cost=200000;
+ if(!spend(cost,'Upgraded airport terminal'))return;
+ state.terminal++;state.airportRating=Math.min(5,+(state.airportRating+.2).toFixed(1));state.reputation=Math.min(100,state.reputation+2);render();
+}
+function repairAircraft(){
+ const plane=[...state.fleet].sort((a,b)=>a.condition-b.condition)[0];
+ if(!plane){return;}
+ if(plane.condition>=100){alert('All aircraft are already in excellent condition.');return;}
+ if(!spend(18000,'Maintained '+plane.name))return;
+ plane.condition=100;plane.status='In service';render();
+}
+function repairAll(){
+ const needing=state.fleet.filter(p=>p.condition<100);
+ const cost=needing.length*18000;
+ if(!needing.length){alert('All aircraft are already at 100% condition.');return;}
+ if(!spend(cost,'Completed fleet maintenance'))return;
+ needing.forEach(p=>{p.condition=100;p.status='In service'});render();
+}
+function quickFlight(){
+ const ready=state.fleet.filter(p=>p.condition>=40).length;
+ if(!ready){alert('No aircraft are ready. Repair your fleet first.');return;}
+ const gain=12000+Math.round(Math.random()*10000);
+ state.cash+=gain;state.totalEarned+=gain;transaction('Completed extra flight',gain,'income');
+ state.passengers+=Math.round(90+Math.random()*120);state.reputation=Math.min(100,state.reputation+1);
+ $('advisor').textContent='✅ Extra flight completed! The airline earned '+money(gain)+' and your reputation improved.';
+ render();
+}
+function advanceDay(){
+ state.day++;
+ const routeRevenue=state.routes.reduce((s,r)=>s+r.revenue,0);
+ const routeCosts=state.routes.reduce((s,r)=>s+r.cost,0);
+ const income=Math.round(125000+routeRevenue*.45+state.fleet.length*5000);
+ const costs=Math.round(65000+routeCosts*.4+state.fleet.length*5500+state.terminal*2500);
+ const net=income-costs;
+ state.income=income;state.costs=costs;state.profit=net;state.cash+=net;
+ if(net>=0){state.totalEarned+=income;transaction('Daily ticket and cargo revenue',income,'income');state.totalSpent+=costs;transaction('Daily operating expenses',costs,'expense');}
+ else {state.totalSpent+=costs;transaction('Daily operating expenses',costs,'expense');}
+ state.passengers=Math.max(500,Math.round(2500+state.routes.reduce((s,r)=>s+r.demand*24,0)));
+ state.fleet.forEach(p=>{p.condition=Math.max(25,p.condition-(2+Math.floor(Math.random()*4)));if(p.condition<60)p.status='Needs inspection';});
+ if(net>0)state.reputation=Math.min(100,state.reputation+1);else state.reputation=Math.max(0,state.reputation-2);
+ state.morale=Math.max(45,state.morale-1);
+ state.history.push(net);if(state.history.length>8)state.history.shift();
+ $('advisor').textContent=net>=0?'📈 Day '+state.day+' closed with a profit of '+money(net)+'. Check aircraft condition before the next day.':'⚠️ Your airline lost money today. Review routes and operating costs.';
+ render();
+}
+function render(){
+ $('cash').textContent=money(state.cash);$('profit').textContent=money(state.profit);$('fleetCount').textContent=state.fleet.length+' aircraft';$('reputation').textContent='⭐ '+state.reputation+'/100';$('day').textContent='Day '+state.day;
+ $('flightCount').textContent=state.routes.length;$('passengers').textContent=state.passengers.toLocaleString();$('maintenanceCount').textContent=state.fleet.filter(p=>p.condition<60).length;
+ $('income').textContent=money(state.income);$('costs').textContent=money(state.costs);$('net').textContent=money(state.profit);
+ $('goalProgress').textContent=state.fleet.length+' / 10';$('goalBar').style.width=Math.min(100,state.fleet.length*10)+'%';
+ $('topRoutes').innerHTML=state.routes.slice().sort((a,b)=>(b.revenue-b.cost)-(a.revenue-a.cost)).slice(0,4).map(r=>`<div class="row"><span>${r.from} → ${r.to}<small>Demand ${r.demand}%</small></span><strong class="good">${money(r.revenue-r.cost)}</strong></div>`).join('')||'<p class="muted">No routes yet.</p>';
+ $('fleetTable').innerHTML=state.fleet.map((p,i)=>`<tr><td>✈️ ${p.name}</td><td>${p.type}</td><td><span class="${p.condition<60?'bad':p.condition<80?'gold':'good'}">${p.condition}%</span><div class="bar"><span style="width:${p.condition}%"></span></div></td><td><span class="tag ${p.condition<60?'warn':''}">${p.condition<60?'Needs inspection':'In service'}</span></td><td><button class="secondary" onclick="repairOne(${i})">Service</button></td></tr>`).join('');
+ $('fleetCapacity').textContent=state.fleet.reduce((s,p)=>s+p.seats,0).toLocaleString()+' seats';
+ $('routeTable').innerHTML=state.routes.map((r,i)=>`<tr><td>${r.from} → ${r.to}</td><td>${r.demand}%</td><td class="good">${money(r.revenue)}</td><td class="bad">${money(r.cost)}</td><td><button class="redbtn" onclick="closeRoute(${i})">Close route</button></td></tr>`).join('');
+ $('pilots').textContent=state.pilots;$('cabin').textContent=state.cabin;$('mechanics').textContent=state.mechanics;$('morale').textContent=state.morale+'%';$('moraleBar').style.width=state.morale+'%';
+ $('terminalLevel').textContent='Level '+state.terminal;$('airportCapacity').textContent=(5000+(state.terminal-1)*2500).toLocaleString()+'/day';$('airportRating').textContent='⭐ '+state.airportRating.toFixed(1)+' / 5';
+ $('financeCash').textContent=money(state.cash);$('totalEarned').textContent=money(state.totalEarned);$('totalSpent').textContent=money(state.totalSpent);
+ $('transactions').innerHTML=state.transactions.length?state.transactions.map(t=>`<div class="row"><span>${t.label}<small>Day ${t.day}</small></span><strong class="${t.type==='income'?'good':'bad'}">${t.type==='income'?'+':'−'}${money(t.amount)}</strong></div>`).join(''):'<p class="muted">No transactions yet. Advance a day or make a purchase to start your ledger.</p>';
+ $('reportRep').textContent=state.reputation+' / 100';$('repBar').style.width=state.reputation+'%';$('reportPassengers').textContent=state.passengers.toLocaleString();$('reportDays').textContent=state.day;
+ $('profitHistory').innerHTML=state.history.map((p,i)=>`<span>Day ${Math.max(1,state.day-state.history.length+i+1)}: <strong class="${p>=0?'good':'bad'}">${money(p)}</strong></span>`).join('　 ·　 ');
+ $('flightStatus').textContent=state.fleet.some(p=>p.condition<40)?'Maintenance alert':'Operations normal';
+}
+function repairOne(i){
+ const p=state.fleet[i];if(p.condition>=100){alert('This aircraft is already at 100% condition.');return;}
+ if(!spend(18000,'Serviced '+p.name))return;p.condition=100;p.status='In service';render();
+}
+function closeRoute(i){
+ if(state.routes.length<=1){alert('Keep at least one route active.');return;}
+ const r=state.routes[i];if(!confirm('Close '+r.from+' → '+r.to+'? Daily revenue and costs for this route will stop.'))return;
+ state.routes.splice(i,1);state.reputation=Math.max(0,state.reputation-1);render();
+}
+$('goalBar').style.width='50%';
+render();
+</script>
+</body>
+</html>
